@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 (2026-12-26)
+- New look for Jon: his name, Falcons red, black and silver, dark by default, new home screen icon.
+- Showcase front page: top five cards, quick counts, Falcons corner, value over time, teams and sports.
+- Tapping a card opens it full screen with tilt and shine. Swipe for the next one. Back closes it.
+- "Looks right" confirms a card in one tap. A small dot replaces the big Check details label.
+- Estimate values, Export, Invite link and Light mode moved under More.
+
 ## 1.1.3 (2026-12-26)
 - Estimates now say plainly when the Google key can't search the web. Photo reading uses a faster model.
 

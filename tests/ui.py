@@ -27,31 +27,37 @@ try:
       c4=br.new_context();c4.route('**/fonts.g*/**',lambda r:r.abort());g4=c4.new_page();g4.goto('http://localhost:8123/'+bad);g4.wait_for_selector('.empty');c4.close()
     
     g.wait_for_selector('text=Add photos');g.click('text=Type one in');g.fill('#f-player','Temp');g.click('text=Save card');g.wait_for_selector('.tile')
-    g.click('text=Estimate values');g.fill('#key','k'*39);g.click('text=Save key');g.wait_for_selector('text=Add from photos')
-    g.click('.tile');g.click('.foot >> text=Delete');g.wait_for_selector('.empty');g.wait_for_timeout(300)
+    g.click('#more');g.click('text=Estimate values');g.fill('#key','k'*39);g.click('text=Save key');g.wait_for_selector('text=Add from photos')
+    g.click('.tile');g.click('text=Fix something') if g.locator('text=Fix something').count() else g.click('text=Edit card');g.click('.foot >> text=Delete');g.wait_for_selector('.empty');g.wait_for_timeout(300)
     g.screenshot(path=D+'/shots/empty.png')
-    g.set_input_files('.pick input >> nth=0',[SHOT]);g.wait_for_selector('text=6 cards added');assert g.locator('.tile').count()==6
+    g.set_input_files('.pick input >> nth=0',[SHOT]);g.wait_for_selector('text=6 cards added');g.click('.tabs >> text=Cards');assert g.locator('.tile').count()==6
     # each crop shows its own card, not its neighbour
     px=g.evaluate('''async()=>{const o={};for(const t of document.querySelectorAll('.tile')){const i=t.querySelector('img');await i.decode();const c=document.createElement('canvas');c.width=c.height=1;c.getContext('2d').drawImage(i,i.naturalWidth/2,i.naturalHeight/2,1,1,0,0,1,1);o[t.querySelector('strong').textContent]=[...c.getContext('2d').getImageData(0,0,1,1).data].slice(0,3).map(v=>v>110?'a':'3').join('')}return o}''')
     assert [px[f'Player {i+1}'] for i in range(6)]==[x[1:] for x in COL],px
     g.screenshot(path=D+'/shots/six.png')
-    g.click('.tile >> nth=0');g.wait_for_selector('#cform')
+    # full-screen card: swipe through all six, confirm each; the edit form comes back to the same card
+    g.click('.tile >> nth=0');g.wait_for_selector('.info')
     for i in range(6):
-      name=g.input_value('#f-player')
-      if i==0:g.fill('#f-box','Box 1')
-      assert g.input_value('#f-box')=='Box 1';g.click('text=Save card')
-      g.wait_for_function('n=>!document.querySelector("#dlg").open||document.querySelector("#f-player").value!==n',arg=name)
-    assert g.locator('.flag').count()==0
-    g.reload();g.wait_for_function('document.querySelectorAll(".tile").length==6');g.wait_for_timeout(500)
-    g.fill('#q','12345678');assert g.locator('.tile').count()==1;g.click('.tile');g.click('.foot >> text=Edit');g.click('text=Fill in from photo');g.wait_for_function('document.querySelector("#f-player").value=="Player 2"');g.click('text=Cancel');g.fill('#q','')
-    g.click('text=/Price check/');g.fill('#sale1','40');g.fill('#sale2','60');g.click('text=Save value');g.wait_for_function('document.querySelector("#total").textContent=="$50"')
-    g.click('.tabs >> text=Cards');g.click('.tile >> nth=0');g.click('.foot >> text=Delete');g.wait_for_function('document.querySelectorAll(".tile").length==5');g.click('text=Undo');g.wait_for_function('document.querySelectorAll(".tile").length==6')
+      g.wait_for_selector(f'text="{i+1} of 6"');name=g.inner_text('.info h2')
+      if i==0:
+        g.click('text=Fix something');g.fill('#f-box','Box 1');g.click('text=Save card');g.wait_for_selector('.info');assert g.inner_text('.info h2')==name and '1 of 6' in g.inner_text('.vt');assert 'Box 1' in g.inner_text('.info')
+      else:g.click('.ask >> text=Looks right')
+      g.wait_for_function('!document.querySelector(".ask")')
+      if i<5:g.click('[aria-label="Next card"]')
+    g.screenshot(path=D+'/shots/card.png');g.click('.vt >> text=Close');g.wait_for_timeout(150)
+    assert g.locator('.tile .dot').count()==0
+    g.reload();g.wait_for_selector('.facts');g.click('.tabs >> text=Cards');g.wait_for_function('document.querySelectorAll(".tile").length==6');g.wait_for_timeout(500)
+    # Back closes the card and stays in the app
+    g.click('.tile >> nth=0');g.wait_for_selector('.info');g.go_back();g.wait_for_function('!document.querySelector("#dlg").open');assert g.locator('.tile').count()==6 and g.url.endswith('?code=test-code')
+    g.fill('#q','12345678');assert g.locator('.tile').count()==1;g.click('.tile');g.click('text=Edit card');g.click('text=Fill in from photo');g.wait_for_function('document.querySelector("#f-player").value=="Player 2"');g.click('text=Cancel');g.click('.vt >> text=Close');g.wait_for_timeout(150);g.fill('#q','')
+    g.click('.tabs >> text=Prices');g.fill('#sale1','40');g.fill('#sale2','60');g.click('text=Save value');g.wait_for_function('document.querySelector("#total").textContent=="$50"')
+    g.click('.tabs >> text=Cards');g.click('.tile >> nth=0');g.click('text=Edit card');g.click('.foot >> text=Delete');g.wait_for_function('document.querySelectorAll(".tile").length==5');g.click('text=Undo');g.wait_for_function('document.querySelectorAll(".tile").length==6')
     # sport filter, then estimates that leave typed-in sales alone
     g.select_option('#sport','Baseball');assert g.locator('.tile').count()==1;assert '1 baseball card,' in g.inner_text('#sub');g.screenshot(path=D+'/shots/sport.png')
-    g.click('text=Estimate values');g.wait_for_selector('text=1 card estimated');assert '~$5' in g.inner_text('.tile')
-    g.select_option('#sport','');assert g.inner_text('#total')=='$62',g.inner_text('#total');g.fill('#q','baseball');g.click('.tile');assert 'One sale' in g.inner_text('#dlg');g.screenshot(path=D+'/shots/est.png');g.click('.foot >> text=Close');g.fill('#q','')
-    g.click('#theme');g.screenshot(path=D+'/shots/dark.png')
+    g.click('#more');g.click('text=Estimate values');g.wait_for_selector('text=1 card estimated');assert '~$12' in g.inner_text('.tile')
+    g.select_option('#sport','');assert g.inner_text('#total')=='$62',g.inner_text('#total');g.fill('#q','baseball');g.click('.tile');assert 'One sale' in g.inner_text('#dlg');g.screenshot(path=D+'/shots/est.png');g.click('.vt >> text=Close');g.wait_for_timeout(150);g.fill('#q','')
+    g.click('.tabs >> text=Showcase');g.wait_for_selector('.facts');g.click('#more');g.click('text=Light mode');g.screenshot(path=D+'/shots/light.png')
     # offline: saved cards still show, saving says so
-    c.route('**/api',lambda r:r.abort());g.reload();g.wait_for_selector('text=saved on this device');assert g.locator('.tile').count()==6
+    c.route('**/api',lambda r:r.abort());g.reload();g.wait_for_selector('text=saved on this device');g.click('.tabs >> text=Cards');assert g.locator('.tile').count()==6
     assert g.evaluate('document.documentElement.scrollWidth<=innerWidth');assert not errs,errs;print('ui test passed')
 finally:srv.kill()
