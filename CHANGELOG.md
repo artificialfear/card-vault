@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 (2026-12-26)
+- Opening the app can no longer hang. A stalled load is dropped after 12 seconds and retried twice, restarts when you come back to the app, and then offers Try again.
+- Shows card shapes while opening, not $0.
+
 ## 2.0.1 (2026-12-26)
 - Every device starts in dark mode, even one that had light mode saved from the old version. Light mode is still under More.
 

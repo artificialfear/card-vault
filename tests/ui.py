@@ -59,5 +59,15 @@ try:
     g.click('.tabs >> text=Showcase');g.wait_for_selector('.facts');g.click('#more');g.click('text=Light mode');g.screenshot(path=D+'/shots/light.png')
     # offline: saved cards still show, saving says so
     c.route('**/api',lambda r:r.abort());g.reload();g.wait_for_selector('text=saved on this device');g.click('.tabs >> text=Cards');assert g.locator('.tile').count()==6
+    # a fresh phone whose first request hangs recovers by itself; if all of them hang it says so and Try again works
+    for hang in (1,3):
+      c5=br.new_context(viewport={'width':390,'height':844});g5=c5.new_page();g5.on('pageerror',lambda e:errs.append(str(e)));k=[0,hang]
+      def slow(r):
+        k[0]+=1
+        if k[0]>k[1]:r.continue_()
+      c5.route('**/api',slow);c5.route('**/fonts.g*/**',lambda r:r.abort());g5.goto('http://localhost:8123/?code=test-code');g5.wait_for_selector('.wait');assert '$0' not in g5.inner_text('#top')
+      if hang==1:g5.screenshot(path=D+'/shots/opening.png')
+      if hang==3:g5.wait_for_selector('text=Try again');g5.screenshot(path=D+'/shots/stuck.png');g5.click('text=Try again')
+      g5.wait_for_selector('.facts');assert g5.is_hidden('#note');c5.close()
     assert g.evaluate('document.documentElement.scrollWidth<=innerWidth');assert not errs,errs;print('ui test passed')
 finally:srv.kill()

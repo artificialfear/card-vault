@@ -41,7 +41,7 @@ if(process.argv[2]==='check'){
 }else{
  ctx.setup();props.FAMILY_CODE='test-code';gem=(u,o)=>u.includes('pageSize')?{code:200}:o.payload.includes('google_search')?{code:200,body:{candidates:[{content:{parts:[{text:'{"low":5,"value":12,"high":20,"confidence":"low","basis":"One sale."}'}]},groundingMetadata:{groundingChunks:[{web:{title:'ebay.com'}}]}}]}}:says(o.payload.includes('exactly one object')?SIX.slice(1,2):SIX);
  http.createServer((q,r)=>{if(q.method==='POST'){let b='';q.on('data',d=>b+=d).on('end',()=>r.end(ctx.doPost({postData:{contents:b}}).s));return}
-  const u=q.url.split('?')[0];if(u==='/config.js'){r.setHeader('content-type','text/javascript');return r.end("window.FCV_CONFIG={API_URL:'/api'}")}
+  const u=q.url.split('?')[0];if(u==='/config.js'){r.setHeader('content-type','text/javascript');return r.end("window.FCV_CONFIG={API_URL:'/api',WAIT:1500}")}
   if(u.startsWith('/photo/')){r.setHeader('content-type','image/jpeg');return r.end(files[u.slice(7)]?.b.bytes)}
   const f=path.join(root,u==='/'?'index.html':u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}
   r.setHeader('content-type',{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream');r.end(fs.readFileSync(f))}).listen(8123);

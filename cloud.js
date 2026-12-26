@@ -22,11 +22,15 @@ window.FCV = (function () {
   takeLink();
   addEventListener('hashchange', function () { var was = code; if (takeLink() && code !== was) location.reload(); });
 
-  function api(action, data) {
-    return fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action: action, code: code }, data)) })
+  // ms: give up after this long. Only for loading, which is safe to repeat.
+  function api(action, data, ms) {
+    var stop = ms && window.AbortController ? new AbortController() : null, timer = stop && setTimeout(function () { stop.abort(); }, ms);
+    var p = fetch(API, { method: 'POST', signal: stop ? stop.signal : undefined, body: JSON.stringify(Object.assign({ action: action, code: code }, data)) })
       .then(function (r) { if (!r.ok) throw { code: 'server', message: 'The server had a problem. Try again.' }; return r.json(); },
         function () { throw { code: 'offline', message: 'No connection. Try again when you’re back online.' }; })
       .then(function (o) { if (!o.ok) throw { code: o.code, message: o.error }; return o; });
+    if (stop) { var end = function () { clearTimeout(timer); }; p.then(end, end); }
+    return p;
   }
   function emit(cached) {
     if (!cached) ls.set('cards', JSON.stringify(cards));
@@ -36,16 +40,28 @@ window.FCV = (function () {
   function open(o) { if (!isOpen) { isOpen = true; opened(o); } }
   function load() {
     var w = writes; lastLoad = Date.now();
-    return api('list').then(function (o) { open(o); ls.set('code', code); showLink(); if (w === writes) { cards = o.cards; emit(); } return o; });
+    return api('list', null, FCV_CONFIG.WAIT || 12000).then(function (o) { open(o); ls.set('code', code); showLink(); if (w === writes) { cards = o.cards; emit(); } return o; });
   }
   function start() {
     if (!API) return note('This copy isn’t connected to its Google Sheet yet.');
     if (!code) return gate('Your phone didn’t pass along the code at the end of the link. Type the passcode here once and this phone will remember it.');
     try { cards = JSON.parse(ls.get('cards') || '[]'); } catch (e) { cards = []; }
     if (cards.length) emit(true);
+    first(0);
+  }
+  // First load: a stalled request is dropped and tried again, so the page can never sit on "Opening the vault" for good.
+  var turn = 0;
+  function first(n) {
+    var me = ++turn;
     load().catch(function (e) {
+      if (me !== turn || isOpen) return;
+      if (e.code !== 'auth' && n < 2) { if (!cards.length) document.getElementById('sub').textContent = 'Still opening. Trying again…'; return setTimeout(function () { if (me === turn) first(n + 1); }, 800); }
       if (e.code === 'auth') { ls.del('code'); ls.del('cards'); code = ''; cards = []; history.replaceState(null, '', location.pathname); return gate(e.message); }
-      note(cards.length ? 'Showing the cards saved on this device. ' + e.message : e.message);
+      if (!cards.length) document.getElementById('view').replaceChildren();
+      note(cards.length ? 'Showing the cards saved on this device. ' + (e.message || '') : e.message || 'The cards didn’t load.');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn go'; b.textContent = 'Try again'; b.style.cssText = 'display:block;margin-top:12px';
+      b.addEventListener('click', function () { document.getElementById('note').textContent = 'Trying again…'; first(0); });
+      document.getElementById('note').append(b);
     });
   }
   function note(m) { var n = document.getElementById('note'); n.hidden = false; n.textContent = m; if (!cards.length) document.getElementById('sub').textContent = ''; }
@@ -61,6 +77,8 @@ window.FCV = (function () {
     });
     document.getElementById('view').replaceChildren(f);
   }
+  // iPhones freeze a request when you switch apps, so start over on return if the cards never arrived.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !isOpen && code && turn && Date.now() - lastLoad > 3000) first(0); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && isOpen && Date.now() - lastLoad > 60000) load().catch(function () {}); });
   function b64(blob) { return new Promise(function (y, n) { var r = new FileReader(); r.onload = function () { y(String(r.result).split(',')[1]); }; r.onerror = n; r.readAsDataURL(blob); }); }
 

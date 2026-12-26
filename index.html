@@ -71,6 +71,7 @@ main{padding-block:22px 80px}
 .rail .dot{display:none}.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.tags:empty{display:none}
 .tags span{border:1px solid var(--edge);border-radius:4px;padding:0 7px;font-size:13px;font-weight:600;line-height:1.55}
 
+.wait i{aspect-ratio:2/3;border-radius:9px;background:var(--panel);animation:wait 1.3s ease-in-out infinite alternate}@keyframes wait{to{opacity:.45}}
 /* showcase */
 .sec{margin-bottom:44px}.sec>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:16px}
 .link{background:none;border:0;padding:0;min-height:44px;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -152,15 +153,15 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 18px;margin:22p
 <body>
 <div class="top" id="top"><div class="in">
 <div class="hd"><h1>Jon’s Card Vault</h1><button id="more" type="button" hidden>More</button></div>
-<div class="sum"><div><div class="total" id="total">$0</div><p id="sub">Loading the collection…</p></div>
+<div class="sum"><div><div class="total" id="total">&nbsp;</div><p id="sub">Opening the vault…</p></div>
 <div class="acts" id="topActs"></div></div>
 </div></div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
-<main><div class="in"><div id="note" class="note" role="status" hidden></div><div class="bar" id="bar" hidden></div><div id="view"></div></div></main>
+<main><div class="in"><div id="note" class="note" role="status" hidden></div><div class="bar" id="bar" hidden></div><div id="view"><div class="grid wait" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div></main>
 <dialog id="dlg" aria-label="Card"></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="config.js?v=6def3ff30e"></script>
-<script src="cloud.js?v=4d65fd308e"></script>
+<script src="cloud.js?v=9b9b4028a3"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -227,7 +228,7 @@ function shown(){const ws=q.toLowerCase().split(/\s+/).filter(Boolean);
 function render(){
   const all=tab==='home'?cards:inColl(),val=all.filter(c=>has(c.value)),tot=val.reduce((s,c)=>s+c.value,0);
   const both=val.filter(c=>has(c.paid)),gain=both.reduce((s,c)=>s+c.value-c.paid,0);
-  $('total').textContent=money(Math.round(tot));$('top').classList.toggle('slim',tab!=='home');
+  if(loaded)$('total').textContent=money(Math.round(tot));$('top').classList.toggle('slim',tab!=='home');
   if(loaded)$('sub').textContent=all.length?`${all.length} ${sport&&sport!=='Not set'?sport.toLowerCase()+' ':''}card${all.length===1?'':'s'}, ${val.length} with a value`+(val.some(c=>c.valueType==='estimate')?' (~ means estimate)':'')+(both.length?`. ${gain<0?'Down':'Up'} ${money(Math.abs(Math.round(gain)))} against the price paid on ${both.length===1?'1 card':both.length+' cards'}.`:'.'):'No cards yet.';
   const n=due().length;
   $('tabs').replaceChildren(...[['home','Showcase'],['cards','Cards'],['boxes','Boxes'],['price','Prices'+(n?` (${n})`:'')]].map(([k,t])=>h('button',{type:'button','aria-current':String(tab===k),on:{click(){go(k)}}},t)));
