@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.3 (2026-12-26)
+- Estimates now say plainly when the Google key can't search the web. Photo reading uses a faster model.
+
 ## 1.1.2 (2026-12-26)
 - Invite links use ?code= and survive being texted. The passcode box shows what is typed and forgives capitals, spaces and punctuation.
 

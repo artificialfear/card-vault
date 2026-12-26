@@ -25,13 +25,14 @@ if(process.argv[2]==='check'){
  assert.equal(go('save',{card:{id:'../x'}}).ok,false);
  const p=go('upload',{data:'AAAA'}).id;files.stray={getParents:()=>it([{getId:()=>'other'}]),setTrashed(){assert.fail('trashed a stray file')}};go('trash',{id:'stray'});go('trash',{id:p});assert(files[p].trashed);
  props.GEMINI_KEY='k';gem=()=>says([{player:'A'}]);assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).result[0].player,'A');assert(!calls[0].u.includes('key='));assert.equal(go('read',{prompt:'x',images:[{id:p}]}).ok,true);assert.equal(go('read',{prompt:'x',images:[{id:'stray'}]}).ok,false);
- gem=u=>u.includes('3.8')?{code:503}:says([]);assert.deepEqual(go('read',{prompt:'x',images:[{data:'AAAA'}]}).result,[]);
+ gem=u=>u.includes('3.6')?{code:503}:says([]);assert.deepEqual(go('read',{prompt:'x',images:[{data:'AAAA'}]}).result,[]);
  gem=()=>({code:429});assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'rate_limited');gem=()=>({code:403});assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'not_granted');
  // new columns: an old sheet gains them, and an old page can't blank them
  rows.forEach(w=>w.length=31);assert.equal(go('list').cards[0].sport,'');assert.deepEqual(rows[0].slice(31),['sport','valueType','basis']);
  go('save',{card:{...c,sport:'Baseball'}});go('save',{card:c});assert.equal(go('list').cards[0].sport,'Baseball');
  // estimates: search tool used, falls back, drops numbers with no search behind them
  const est=(v,w=[{web:{title:'ebay.com'}}])=>({code:200,body:{candidates:[{content:{parts:[{text:'```json\n'+JSON.stringify(v)+'\n```'}]},groundingMetadata:{groundingChunks:w}}]}});
+ gem=(u,o)=>o.payload.includes('google_search')?{code:429}:says('ok');assert.equal(go('estimate',{id:'card1'}).code,'not_granted');gem=()=>({code:429});assert.equal(go('estimate',{id:'card1'}).code,'rate_limited');
  gem=u=>u.includes('3.5')?{code:429}:est({low:10,value:20,high:30,confidence:'medium',basis:'Two sales.'});
  let e=go('estimate',{id:'card1'}).result;assert.equal(e.value,20);assert.match(e.basis,/^Medium confidence.*ebay\.com/);assert(calls.at(-1).o.payload.includes('google_search'));
  gem=()=>est({low:1,value:20,high:30},[]);assert.equal(go('estimate',{id:'card1'}).result.value,null);gem=()=>est({value:null});assert.equal(go('estimate',{id:'card1'}).result.value,null);
