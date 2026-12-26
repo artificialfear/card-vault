@@ -1,5 +1,5 @@
 /**
- * Football Card Vault backend. Bound to a Google Sheet owned by Mat's personal account.
+ * Sports Card Vault backend. Bound to a Google Sheet owned by Mat's personal account.
  * Web app: Execute as Me, access Anyone. Every request must carry the passcode (Script Property FAMILY_CODE).
  * Script Properties: FAMILY_CODE (setup() makes one), GEMINI_KEY (optional, turns on photo reading),
  * GEMINI_MODEL (optional override), PHOTOS_FOLDER_ID (made by setup()).
@@ -26,7 +26,7 @@ function setup() {
   return link;
 }
 
-function doGet() { return json_({ ok: true, app: 'Football Card Vault', version: VERSION }); }
+function doGet() { return json_({ ok: true, app: 'Sports Card Vault', version: VERSION }); }
 
 function doPost(e) {
   try {
