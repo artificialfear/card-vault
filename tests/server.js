@@ -18,7 +18,7 @@ const says=x=>({code:200,body:{candidates:[{content:{parts:[{text:'thinking',tho
 const card=(p,b,more)=>({box_2d:b,player:p,year:2020,set:'Panini Prizm',num:'307',parallel:'Silver',serial:'',team:'',rookie:true,auto:false,relic:false,graded:false,company:'',grade:'',cert:'',unsure:['parallel'],sport:'Football',...more});
 const SIX=[0,1,2,3,4,5].map(i=>card('Player '+(i+1),[(i/3|0)*500+30,i%3*333+30,(i/3|0)*500+470,i%3*333+303],i?(i===5?{sport:'Baseball'}:{}):{graded:true,company:'PSA',grade:10,cert:'12345678'}));
 if(process.argv[2]==='check'){
- assert.match(ctx.setup(),/#code=gridiron-\w{12}$/);const code=props.FAMILY_CODE,go=(action,d)=>post({action,code,...d});
+ assert.match(ctx.setup(),/\?code=gridiron-\w{12}$/);const code=props.FAMILY_CODE,go=(action,d)=>post({action,code,...d});
  assert.equal(post({action:'list',code:'x'}).code,'auth');assert.equal(go('list').reads,false);assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'not_granted');
  const c={id:'card1',player:'=HYPERLINK("x")',year:'2020',notes:'-5 note',graded:true,value:12.5,paid:0,hist:[{d:'2026-12-26',v:12.5}],unsure:[],addedAt:5};
  assert(go('save',{card:c}).ok&&go('save',{card:c}).ok);let l=go('list').cards;assert.equal(l.length,1);for(const k in c)assert.deepEqual(l[0][k],c[k],k);assert.equal(l[0].low,null);

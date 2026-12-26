@@ -7,10 +7,18 @@ window.FCV = (function () {
     set: function (k, v) { try { localStorage.setItem('fcv.' + k, v); } catch (e) { /* private mode */ } },
     del: function (k) { try { localStorage.removeItem('fcv.' + k); } catch (e) { /* ignore */ } } };
   var code = ls.get('code'), cards = [], listeners = [], writes = 0, lastLoad = 0, opened, ready = new Promise(function (y) { opened = y; }), isOpen = false;
-  function codeFrom(v) { v = String(v || '').trim(); var m = v.match(/code=([^&#\s]+)/); if (!m) return v; try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+  /* Accepts a bare passcode or any form of the link. Phones and texting apps can drop or encode the #, change dashes,
+   * capitalize the first letter or add a period, so all of that is forgiven. */
+  function codeFrom(v) {
+    v = String(v || ''); try { v = decodeURIComponent(v); } catch (e) { /* use as is */ }
+    var m = v.match(/code=([^&#]+)/i); if (m) v = m[1];
+    v = v.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[^\w-]/g, '');
+    var g = v.match(/gridiron-?([0-9a-f]{12})/i); return g ? 'gridiron-' + g[1].toLowerCase() : v;
+  }
   // Invite link: keep the passcode on this device. It also stays in the address, so sharing or bookmarking the page works.
-  function takeLink() { if (!/[#&]code=/.test(location.hash)) return false; code = codeFrom(location.hash); ls.set('code', code); return true; }
-  function showLink() { history.replaceState(null, '', location.pathname + '#code=' + encodeURIComponent(code)); }
+  function takeLink() { var c = /code(=|%3D)/i.test(location.href) ? codeFrom(location.href) : ''; if (!c) return false; code = c; ls.set('code', c); return true; }
+  function showLink() { history.replaceState(null, '', home() + '?code=' + encodeURIComponent(code)); }
+  function home() { return location.pathname.replace(/(%23|#).*$/, ''); }
   takeLink();
   addEventListener('hashchange', function () { var was = code; if (takeLink() && code !== was) location.reload(); });
 
@@ -32,7 +40,7 @@ window.FCV = (function () {
   }
   function start() {
     if (!API) return note('This copy isn’t connected to its Google Sheet yet.');
-    if (!code) return gate('This link is missing its passcode, so no cards can show. Ask for the full invite link, which ends in a code, and open or paste that.');
+    if (!code) return gate('Your phone didn’t pass along the code at the end of the link. Type the passcode here once and this phone will remember it.');
     try { cards = JSON.parse(ls.get('cards') || '[]'); } catch (e) { cards = []; }
     if (cards.length) emit(true);
     load().catch(function (e) {
@@ -45,7 +53,7 @@ window.FCV = (function () {
     document.getElementById('sub').textContent = 'Locked.';
     var f = document.createElement('form'), h = document.createElement('h2'), l = document.createElement('label'), i = document.createElement('input'), b = document.createElement('button'), p = document.createElement('p');
     f.style.maxWidth = '420px'; h.textContent = 'Open the vault'; l.textContent = 'Passcode or invite link'; l.style.margin = '14px 0';
-    i.type = 'password'; i.id = 'gate'; i.autocomplete = 'current-password'; l.append(i); b.className = 'btn go'; b.textContent = 'Open'; p.textContent = msg; p.setAttribute('role', 'alert');
+    i.type = 'text'; i.id = 'gate'; i.autocomplete = 'off'; i.autocapitalize = 'none'; i.spellcheck = false; l.append(i); b.className = 'btn go'; b.textContent = 'Open'; p.textContent = msg; p.setAttribute('role', 'alert');
     f.append(h, l, b, p);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); code = codeFrom(i.value); if (!code) return; b.disabled = true; p.textContent = 'Checking…';
@@ -66,5 +74,5 @@ window.FCV = (function () {
     sample: { limits: function () { return ready.then(function (o) { return { images: o.reads }; }); },
       json: function (prompt, o) { return Promise.all(o.images.map(function (x) { return x instanceof Blob ? b64(x).then(function (d) { return { data: d }; }) : { id: x.id }; })).then(function (im) { return api('read', { prompt: prompt, images: im }); }).then(function (r) { return r.result; }); } }
   };
-  return { estimate: function (id) { return api('estimate', { id: id }).then(function (o) { return o.result; }); }, setKey: function (k) { return api('setKey', { key: k }); }, use: function (n) { return Promise.resolve(services[n] || null); }, invite: function () { return location.origin + location.pathname + '#code=' + encodeURIComponent(code); } };
+  return { estimate: function (id) { return api('estimate', { id: id }).then(function (o) { return o.result; }); }, setKey: function (k) { return api('setKey', { key: k }); }, use: function (n) { return Promise.resolve(services[n] || null); }, invite: function () { return location.origin + home() + '?code=' + encodeURIComponent(code); } };
 })();

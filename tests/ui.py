@@ -19,10 +19,12 @@ try:
       else:r.abort()
     c.route('**/*',rt)
     g.goto('http://localhost:8123/');g.fill('#gate','wrong');g.click('button:text-is("Open")');g.wait_for_selector('text=isn’t right')
-    g.goto('about:blank');g.goto('http://localhost:8123/#code=test-code');g.wait_for_selector('.empty');assert g.url.endswith('#code=test-code')
+    g.goto('about:blank');g.goto('http://localhost:8123/#code=test-code');g.wait_for_selector('.empty');assert g.url.endswith('?code=test-code')
     # the address bar link works on a second phone; a bare link explains itself
     c2=br.new_context();c2.route('**/fonts.g*/**',lambda r:r.abort());g2=c2.new_page();g2.goto(g.url);g2.wait_for_selector('.empty');c2.close()
-    c3=br.new_context();c3.route('**/fonts.g*/**',lambda r:r.abort());g3=c3.new_page();g3.goto('http://localhost:8123/');g3.wait_for_selector('text=missing its passcode');g3.fill('#gate',g.url);g3.click('button:text-is("Open")');g3.wait_for_selector('.empty');c3.close()
+    c3=br.new_context();c3.route('**/fonts.g*/**',lambda r:r.abort());g3=c3.new_page();g3.goto('http://localhost:8123/');g3.wait_for_selector('text=pass along the code');g3.fill('#gate',' '+g.url+'. ');g3.click('button:text-is("Open")');g3.wait_for_selector('.empty');c3.close()
+    for bad in ('?code=test-code.','?code%3Dtest-code','#code=test-code%20','?x=1%23code=test-code'):
+      c4=br.new_context();c4.route('**/fonts.g*/**',lambda r:r.abort());g4=c4.new_page();g4.goto('http://localhost:8123/'+bad);g4.wait_for_selector('.empty');c4.close()
     
     g.wait_for_selector('text=Add photos');g.click('text=Type one in');g.fill('#f-player','Temp');g.click('text=Save card');g.wait_for_selector('.tile')
     g.click('text=Estimate values');g.fill('#key','k'*39);g.click('text=Save key');g.wait_for_selector('text=Add from photos')

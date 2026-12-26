@@ -23,7 +23,7 @@ function setup() {
   sh.getRange(1, 1, sh.getMaxRows(), HEADERS.length).setNumberFormat('@');
   if (!props.getProperty('FAMILY_CODE')) props.setProperty('FAMILY_CODE', 'gridiron-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12));
   folder_();
-  var link = SITE + '#code=' + encodeURIComponent(props.getProperty('FAMILY_CODE'));
+  var link = SITE + '?code=' + encodeURIComponent(props.getProperty('FAMILY_CODE'));
   Logger.log('Setup done. Invite link (keep it private): ' + link);
   return link;
 }

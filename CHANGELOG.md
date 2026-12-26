@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2 (2026-12-26)
+- Invite links use ?code= and survive being texted. The passcode box shows what is typed and forgives capitals, spaces and punctuation.
+
 ## 1.1.1 (2026-12-26)
 - The passcode stays in the address, so sharing the page from any browser works. A link without it now says what is wrong.
 
