@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.0.1 (2026-12-26)
+- Every device starts in dark mode, even one that had light mode saved from the old version. Light mode is still under More.
+
 ## 2.0.0 (2026-12-26)
 - New look for Jon: his name, Falcons red, black and silver, dark by default, new home screen icon.
 - Showcase front page: top five cards, quick counts, Falcons corner, value over time, teams and sports.

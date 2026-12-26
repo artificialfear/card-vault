@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#a71930">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/apple-180.png">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('fcv.theme')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('fcv.look')||'dark'}catch{document.documentElement.dataset.theme='dark'}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@600;800&display=swap">
 <style>
 [hidden]{display:none!important}img{max-width:100%}
@@ -248,7 +248,7 @@ function render(){
 function go(t,f={}){tab=t;priceId=null;if(t==='cards'&&f.set){q=f.q||'';kind=f.kind||'all';sport=f.sport||'';coll='';delete $('bar').dataset.s}render();
   const y=$('top').offsetHeight;if(scrollY>y)scrollTo(0,y)}
 function menu(){const b=(t,f)=>h('button',{class:'btn',type:'button',on:{click(){closeD();f()}}},t);
-  openD(h('div',{class:'pad'},h('h2',{},'More'),h('div',{class:'menu'},canWrite&&b('Estimate values',()=>canImg?estimateAll():setup()),downloads&&b('Export spreadsheet',exportCsv),canWrite&&b('Copy invite link',invite),b(isDark()?'Light mode':'Dark mode',()=>{R.dataset.theme=isDark()?'light':'dark';ls.set('theme',R.dataset.theme)}),h('button',{class:'btn',type:'button',on:{click:closeD}},'Close'))))}
+  openD(h('div',{class:'pad'},h('h2',{},'More'),h('div',{class:'menu'},canWrite&&b('Estimate values',()=>canImg?estimateAll():setup()),downloads&&b('Export spreadsheet',exportCsv),canWrite&&b('Copy invite link',invite),b(isDark()?'Light mode':'Dark mode',()=>{R.dataset.theme=isDark()?'light':'dark';ls.set('look',R.dataset.theme)}),h('button',{class:'btn',type:'button',on:{click:closeD}},'Close'))))}
 
 /* front page */
 const sum=l=>l.reduce((s,c)=>s+(c.value||0),0),plural=(n,w)=>n+' '+w+(n===1?'':'s');
