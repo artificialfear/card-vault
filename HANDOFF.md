@@ -8,6 +8,7 @@ Card tracker for Mat's brother, who has no Claude account and won't get one. Abo
 - Saves are keyed by id, so a resent request can't duplicate a card.
 - An earlier version is a Claude artifact ("Football card vault"); it needs a Claude account and has its own separate data.
 - Tests: `node tests/server.js check`, `python3 tests/ui.py`. Gemini is mocked: real cards, glare and live Gemini calls are untested.
+- 1.1.1: passcode stays in the URL hash on purpose (Mat shared the bare address and his brother saw no cards). No start_url in the manifest, so a home screen icon keeps it.
 - 1.1.0: estimates = Gemini with Google Search (backend `estimate`). Free keys can only search with gemini-2.5-flash-lite (500/day); a number with no search result behind it is discarded. Redone after 30 days on button press; sales-based values after 90. setKey stores GEMINI_KEY from the app (write-only). New Sheet columns go at the end and are added automatically.
 - Checked 2026-12-26: eBay sold-data API is limited release; SportsCardsPro API is $49/month and may not be shared with others.
 ## Open

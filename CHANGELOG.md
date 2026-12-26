@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+- The passcode stays in the address, so sharing the page from any browser works. A link without it now says what is wrong.
+
 ## 1.1.0 (2026-12-26)
 - Sport filter.
 - Estimate values: looks up recent sales on the web for every card and fills in a rough value, marked with ~. Prices typed in from sales are left alone.

@@ -8,10 +8,11 @@ window.FCV = (function () {
     del: function (k) { try { localStorage.removeItem('fcv.' + k); } catch (e) { /* ignore */ } } };
   var code = ls.get('code'), cards = [], listeners = [], writes = 0, lastLoad = 0, opened, ready = new Promise(function (y) { opened = y; }), isOpen = false;
   function codeFrom(v) { v = String(v || '').trim(); var m = v.match(/code=([^&#\s]+)/); if (!m) return v; try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
-  // Invite link: keep the passcode on this device and take it out of the address bar.
-  function takeLink() { if (!/[#&]code=/.test(location.hash)) return false; code = codeFrom(location.hash); ls.set('code', code); history.replaceState(null, '', location.pathname); return true; }
+  // Invite link: keep the passcode on this device. It also stays in the address, so sharing or bookmarking the page works.
+  function takeLink() { if (!/[#&]code=/.test(location.hash)) return false; code = codeFrom(location.hash); ls.set('code', code); return true; }
+  function showLink() { history.replaceState(null, '', location.pathname + '#code=' + encodeURIComponent(code)); }
   takeLink();
-  addEventListener('hashchange', function () { if (takeLink()) location.reload(); });
+  addEventListener('hashchange', function () { var was = code; if (takeLink() && code !== was) location.reload(); });
 
   function api(action, data) {
     return fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action: action, code: code }, data)) })
@@ -27,15 +28,15 @@ window.FCV = (function () {
   function open(o) { if (!isOpen) { isOpen = true; opened(o); } }
   function load() {
     var w = writes; lastLoad = Date.now();
-    return api('list').then(function (o) { open(o); if (w === writes) { cards = o.cards; emit(); } return o; });
+    return api('list').then(function (o) { open(o); ls.set('code', code); showLink(); if (w === writes) { cards = o.cards; emit(); } return o; });
   }
   function start() {
     if (!API) return note('This copy isn’t connected to its Google Sheet yet.');
-    if (!code) return gate('');
+    if (!code) return gate('This link is missing its passcode, so no cards can show. Ask for the full invite link, which ends in a code, and open or paste that.');
     try { cards = JSON.parse(ls.get('cards') || '[]'); } catch (e) { cards = []; }
     if (cards.length) emit(true);
     load().catch(function (e) {
-      if (e.code === 'auth') { ls.del('code'); ls.del('cards'); code = ''; cards = []; return gate(e.message); }
+      if (e.code === 'auth') { ls.del('code'); ls.del('cards'); code = ''; cards = []; history.replaceState(null, '', location.pathname); return gate(e.message); }
       note(cards.length ? 'Showing the cards saved on this device. ' + e.message : e.message);
     });
   }
@@ -48,7 +49,7 @@ window.FCV = (function () {
     f.append(h, l, b, p);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); code = codeFrom(i.value); if (!code) return; b.disabled = true; p.textContent = 'Checking…';
-      load().then(function () { ls.set('code', code); }, function (x) { code = ''; b.disabled = false; p.textContent = x.message; });
+      load().then(null, function (x) { code = ''; b.disabled = false; p.textContent = x.message; });
     });
     document.getElementById('view').replaceChildren(f);
   }
