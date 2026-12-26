@@ -211,6 +211,24 @@ function estimate_(id) {
   return { value: v, low: lo, high: hi, basis: (conf.charAt(0).toUpperCase() + conf.slice(1) + ' confidence. ' + String(r.basis || '').slice(0, 260) + ' Sites: ' + names.join(', ')).slice(0, 400) };
 }
 
+/** Run from the editor when estimates or photo reading fail: logs what Google says for each model. Never logs the key. */
+function checkAi() {
+  var key = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
+  if (!key) return Logger.log('No key saved.');
+  var h = { 'x-goog-api-key': key }, base = 'https://generativelanguage.googleapis.com/v1beta/models';
+  var list = JSON.parse(UrlFetchApp.fetch(base + '?pageSize=200', { headers: h, muteHttpExceptions: true }).getContentText());
+  Logger.log('Models: ' + (list.models || []).map(function (m) { return m.name.replace('models/', ''); }).filter(function (n) { return /flash|gemma/.test(n) && !/image|tts|live|audio/.test(n); }).join(', '));
+  ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].forEach(function (m) {
+    [false, true].forEach(function (search) {
+      var body = { contents: [{ role: 'user', parts: [{ text: 'What did the 1987 Topps Barry Bonds #320 PSA 9 last sell for? One line.' }] }] };
+      if (search) body.tools = [{ google_search: {} }];
+      var r = UrlFetchApp.fetch(base + '/' + m + ':generateContent', { method: 'post', contentType: 'application/json', headers: h, payload: JSON.stringify(body), muteHttpExceptions: true });
+      var o = {}; try { o = JSON.parse(r.getContentText()); } catch (e) { /* not JSON */ }
+      Logger.log(m + (search ? ' + search: ' : ': ') + r.getResponseCode() + ' ' + (o.error ? o.error.message.slice(0, 260) : 'ok, sources ' + (((o.candidates || [{}])[0].groundingMetadata || {}).groundingChunks || []).length));
+    });
+  });
+}
+
 function withLock_(fn) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) throw new Error('Another save is still running. Try again.');
