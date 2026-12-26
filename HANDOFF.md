@@ -8,5 +8,6 @@ Card tracker for Mat's brother, who has no Claude account and won't get one. Abo
 - An earlier version is a Claude artifact ("Football card vault"); it needs a Claude account and has its own separate data.
 - Tests: `node tests/server.js check`, `python3 tests/ui.py`. Gemini is mocked: real cards, glare and live Gemini calls are untested.
 ## Open
-- [ ] Create repo artificialfear/card-vault, deploy backend, fill config.js, turn on Pages
+- [x] Repo, Pages, Sheet "Card Vault" (Mat's personal Google account) and web app deployed 2026-12-26 (Version 1). Passcode lives only in Script Properties.
+- [ ] Add GEMINI_KEY in Script Properties (Mat does this himself)
 - [ ] Try real cards, slabs and raw
