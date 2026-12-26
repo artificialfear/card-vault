@@ -114,7 +114,7 @@ dialog form,dialog .pad{padding:20px}
 dialog.one{width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#0c0c0e;color:#f4f5f6;color-scheme:dark;overflow-y:auto;overscroll-behavior:contain}
 .vt{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,12px) 8px;background:#0c0c0e}
 .vt .btn{min-width:44px;padding-inline:14px;white-space:nowrap}.vt span{white-space:nowrap}.vt div{display:flex;gap:8px;align-items:center}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;background:radial-gradient(60% 60% at 50% 46%,#5c1220,#0c0c0e)}.track::-webkit-scrollbar{display:none}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;background:radial-gradient(60% 60% at 50% 46%,#5c1220,#0c0c0e)}.track::-webkit-scrollbar{display:none}.track:focus-visible{outline:none}
 .slide{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;place-items:center;padding:18px 20px 26px;perspective:900px;overflow:hidden;min-height:min(60dvh,600px)}
 .holo{--rx:0deg;--ry:0deg;--x:0%;--y:0%;position:relative;border-radius:12px;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s ease-out;box-shadow:0 22px 50px #000000b0;width:fit-content;max-width:min(82vw,430px)}
 .holo img{display:block;height:min(58dvh,600px);width:auto;max-width:100%;object-fit:contain}
