@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-26)
+- Sport filter.
+- Estimate values: looks up recent sales on the web for every card and fills in a rough value, marked with ~. Prices typed in from sales are left alone.
+- The Google AI key can be added inside the app.
+- More grading companies.
+
 ## 1.0.1 (2026-12-26)
 - Now called Sports card vault. Photo reading looks for cards from any sport.
 

@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http'),crypto=require('crypto'),assert=require('assert');
 const root=path.join(__dirname,'..'),rows=[],props={},files={},folders={},calls=[];let n=0,gem=null;
 const store=v=>{assert(!(typeof v==='string'&&v[0]==='='),'formula written');return typeof v==='string'&&v[0]==="'"?v.slice(1):v};
-const sh={getMaxRows:()=>1000,getLastRow:()=>rows.length,setFrozenRows(){},deleteRow:i=>rows.splice(i-1,1),getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())}),
+const sh={getMaxRows:()=>1000,getMaxColumns:()=>40,getLastRow:()=>rows.length,setFrozenRows(){},deleteRow:i=>rows.splice(i-1,1),getDataRange:()=>({getValues:()=>{const w=Math.max(...rows.map(r=>r.length));return rows.map(r=>Array.from({length:w},(_,i)=>r[i]??''))}}),
  getRange:(r,c,nr,nc)=>{const g={getValues:()=>Array.from({length:nr},(_,i)=>Array.from({length:nc},(_,j)=>rows[r-1+i]?.[c-1+j]??'')),setValues(v){v.forEach((w,i)=>{while(rows.length<r+i)rows.push([]);w.forEach((x,j)=>rows[r-1+i][c-1+j]=store(x))});return g},setNumberFormat:()=>g,setFontWeight:()=>g};return g}};
 let made=false;const it=a=>{let i=0;return{hasNext:()=>i<a.length,next:()=>a[i++]}};
 const ctx={console,Logger:{log(){}},SpreadsheetApp:{getActiveSpreadsheet:()=>({getSheetByName:()=>made?sh:null,insertSheet:()=>(made=true,sh)})},
@@ -15,8 +15,8 @@ const ctx={console,Logger:{log(){}},SpreadsheetApp:{getActiveSpreadsheet:()=>({g
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'apps-script/Code.gs'),'utf8'),ctx);
 const post=b=>JSON.parse(ctx.doPost({postData:{contents:JSON.stringify(b)}}).s);
 const says=x=>({code:200,body:{candidates:[{content:{parts:[{text:'thinking',thought:true},{text:JSON.stringify(x)}]}}]}});
-const card=(p,b,more)=>({box_2d:b,player:p,year:2020,set:'Panini Prizm',num:'307',parallel:'Silver',serial:'',team:'',rookie:true,auto:false,relic:false,graded:false,company:'',grade:'',cert:'',unsure:['parallel'],...more});
-const SIX=[0,1,2,3,4,5].map(i=>card('Player '+(i+1),[(i/3|0)*500+30,i%3*333+30,(i/3|0)*500+470,i%3*333+303],i?{}:{graded:true,company:'PSA',grade:10,cert:'12345678'}));
+const card=(p,b,more)=>({box_2d:b,player:p,year:2020,set:'Panini Prizm',num:'307',parallel:'Silver',serial:'',team:'',rookie:true,auto:false,relic:false,graded:false,company:'',grade:'',cert:'',unsure:['parallel'],sport:'Football',...more});
+const SIX=[0,1,2,3,4,5].map(i=>card('Player '+(i+1),[(i/3|0)*500+30,i%3*333+30,(i/3|0)*500+470,i%3*333+303],i?(i===5?{sport:'Baseball'}:{}):{graded:true,company:'PSA',grade:10,cert:'12345678'}));
 if(process.argv[2]==='check'){
  assert.match(ctx.setup(),/#code=gridiron-\w{12}$/);const code=props.FAMILY_CODE,go=(action,d)=>post({action,code,...d});
  assert.equal(post({action:'list',code:'x'}).code,'auth');assert.equal(go('list').reads,false);assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'not_granted');
@@ -27,9 +27,18 @@ if(process.argv[2]==='check'){
  props.GEMINI_KEY='k';gem=()=>says([{player:'A'}]);assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).result[0].player,'A');assert(!calls[0].u.includes('key='));assert.equal(go('read',{prompt:'x',images:[{id:p}]}).ok,true);assert.equal(go('read',{prompt:'x',images:[{id:'stray'}]}).ok,false);
  gem=u=>u.includes('3.8')?{code:503}:says([]);assert.deepEqual(go('read',{prompt:'x',images:[{data:'AAAA'}]}).result,[]);
  gem=()=>({code:429});assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'rate_limited');gem=()=>({code:403});assert.equal(go('read',{prompt:'x',images:[{data:'AAAA'}]}).code,'not_granted');
+ // new columns: an old sheet gains them, and an old page can't blank them
+ rows.forEach(w=>w.length=31);assert.equal(go('list').cards[0].sport,'');assert.deepEqual(rows[0].slice(31),['sport','valueType','basis']);
+ go('save',{card:{...c,sport:'Baseball'}});go('save',{card:c});assert.equal(go('list').cards[0].sport,'Baseball');
+ // estimates: search tool used, falls back, drops numbers with no search behind them
+ const est=(v,w=[{web:{title:'ebay.com'}}])=>({code:200,body:{candidates:[{content:{parts:[{text:'```json\n'+JSON.stringify(v)+'\n```'}]},groundingMetadata:{groundingChunks:w}}]}});
+ gem=u=>u.includes('3.5')?{code:429}:est({low:10,value:20,high:30,confidence:'medium',basis:'Two sales.'});
+ let e=go('estimate',{id:'card1'}).result;assert.equal(e.value,20);assert.match(e.basis,/^Medium confidence.*ebay\.com/);assert(calls.at(-1).o.payload.includes('google_search'));
+ gem=()=>est({low:1,value:20,high:30},[]);assert.equal(go('estimate',{id:'card1'}).result.value,null);gem=()=>est({value:null});assert.equal(go('estimate',{id:'card1'}).result.value,null);
+ gem=()=>({code:400});assert.equal(go('setKey',{key:'x'.repeat(39)}).ok,false);assert.equal(props.GEMINI_KEY,'k');gem=()=>({code:200});assert.equal(go('setKey',{key:'x'.repeat(39)}).ok,true);assert.equal(props.GEMINI_KEY,'x'.repeat(39));assert(!JSON.stringify(go('list')).includes('xxxx'));
  go('delete',{id:'card1'});assert.equal(go('list').cards.length,0);rows[0][2]='Name';assert.match(go('list').error,/headings/);console.log('backend checks passed');
 }else{
- ctx.setup();props.FAMILY_CODE='test-code';props.GEMINI_KEY='k';gem=(u,o)=>says(o.payload.includes('exactly one object')?SIX.slice(1,2):SIX);
+ ctx.setup();props.FAMILY_CODE='test-code';gem=(u,o)=>u.includes('pageSize')?{code:200}:o.payload.includes('google_search')?{code:200,body:{candidates:[{content:{parts:[{text:'{"low":5,"value":12,"high":20,"confidence":"low","basis":"One sale."}'}]},groundingMetadata:{groundingChunks:[{web:{title:'ebay.com'}}]}}]}}:says(o.payload.includes('exactly one object')?SIX.slice(1,2):SIX);
  http.createServer((q,r)=>{if(q.method==='POST'){let b='';q.on('data',d=>b+=d).on('end',()=>r.end(ctx.doPost({postData:{contents:b}}).s));return}
   const u=q.url.split('?')[0];if(u==='/config.js'){r.setHeader('content-type','text/javascript');return r.end("window.FCV_CONFIG={API_URL:'/api'}")}
   if(u.startsWith('/photo/')){r.setHeader('content-type','image/jpeg');return r.end(files[u.slice(7)]?.b.bytes)}

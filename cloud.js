@@ -65,5 +65,5 @@ window.FCV = (function () {
     sample: { limits: function () { return ready.then(function (o) { return { images: o.reads }; }); },
       json: function (prompt, o) { return Promise.all(o.images.map(function (x) { return x instanceof Blob ? b64(x).then(function (d) { return { data: d }; }) : { id: x.id }; })).then(function (im) { return api('read', { prompt: prompt, images: im }); }).then(function (r) { return r.result; }); } }
   };
-  return { use: function (n) { return Promise.resolve(services[n] || null); }, invite: function () { return location.origin + location.pathname + '#code=' + encodeURIComponent(code); } };
+  return { estimate: function (id) { return api('estimate', { id: id }).then(function (o) { return o.result; }); }, setKey: function (k) { return api('setKey', { key: k }); }, use: function (n) { return Promise.resolve(services[n] || null); }, invite: function () { return location.origin + location.pathname + '#code=' + encodeURIComponent(code); } };
 })();
